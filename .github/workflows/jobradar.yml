@@ -25,9 +25,9 @@ on:
   # daqui), e exige o computador ligado -- entao voltou pro automatico.
   # Um lugar por vez, sempre: ver a nota do data/jobs.db acima.
   # O robô verifica vagas a cada quatro horas e envia alertas pelo Telegram.
-  # O minuto 15 evita iniciar junto ao pico de execuções do GitHub na virada da hora.
+  # O minuto 17 evita iniciar junto ao pico de execuções do GitHub na virada da hora.
   schedule:
-    - cron: "15 */4 * * *"
+    - cron: "17 */4 * * *"
   workflow_dispatch: {}
 
 concurrency:
