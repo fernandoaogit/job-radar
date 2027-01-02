@@ -1,0 +1,29 @@
+name: E-mail de teste
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  email-teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Enviar e-mail de teste
+        env:
+          EMAIL_DESTINO: ${{ secrets.EMAIL_DESTINO }}
+          SMTP_USUARIO: ${{ secrets.SMTP_USUARIO }}
+          SMTP_SENHA_APP: ${{ secrets.SMTP_SENHA_APP }}
+        run: |
+          python -c "
+          from notifier.email import enviar_email
+          ok = enviar_email(
+              '✅ JobRadar: e-mail de teste',
+              'Canal de e-mail do JobRadar funcionando. '
+              'As vagas passam a chegar também por aqui.',
+          )
+          raise SystemExit(0 if ok else 1)
+          "
