@@ -39,7 +39,7 @@ def _avisar_falha_canal(canal_falho: str, resultados: dict[str, bool]) -> None:
         "Uma entrega chegou por este canal, mas o outro falhou neste ciclo. "
         "Vale checar o log do GitHub Actions e as credenciais do canal."
     )
-    if canal_falho == "e-mail" and resultados.get("telegram"):
+    if canal_falho == "email" and resultados.get("telegram"):
         canal_telegram.enviar_mensagem(texto)
     elif canal_falho == "telegram" and resultados.get("email"):
         canal_email.enviar_email("⚠️ JobRadar: canal telegram falhou", texto)
