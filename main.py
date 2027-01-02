@@ -17,13 +17,8 @@ from database.database import (
     obter_vagas_pendentes_digest,
     salvar_vaga,
 )
-from notifier.telegram import (
-    enviar_digest,
-    enviar_mensagem,
-    notificar_vaga,
-    notificar_vaga_exploratoria,
-    processar_feedback_pendente,
-)
+from notifier.canais import enviar_alerta, enviar_digest_canal, notificar_vaga_canal
+from notifier.telegram import processar_feedback_pendente
 from core.perfis import FREQUENCIA_ALTA, PERFIS, Perfil
 from core.job import Job
 from utils.filtro import filtrar_vagas
@@ -141,11 +136,13 @@ def _enviar_heartbeat_diario(
     else:
         status = "todas as fontes ok"
 
-    enviado = enviar_mensagem(
+    enviado = enviar_alerta(
         f"💓 <b>JobRadar {perfil.nome} ativo</b>\n\n"
         f"Confirmação diária: o ciclo rodou agora ({hora_brasilia}, {status}). "
         f"{total_novas} vaga(s) nova(s) neste ciclo.\n\n"
-        "Se esta mensagem parar de chegar, verifique o agendamento e o Telegram."
+        "Se esta mensagem parar de chegar, verifique o agendamento e os canais.",
+        assunto=f"💓 JobRadar {perfil.nome} ativo",
+        heartbeat=True,
     )
     if enviado:
         definir_metadado(chave, hoje)
@@ -238,7 +235,7 @@ def _enviar_digest_diario(perfil: Perfil):
         )
         return
 
-    if enviar_digest(vagas_aceitas, perfil.nome):
+    if enviar_digest_canal(vagas_aceitas, perfil.nome):
         marcar_digest_enviado(perfil.chave)
         definir_metadado(chave, hoje.isoformat())
         logger.info(
@@ -385,7 +382,7 @@ def ciclo_de_busca(perfil: Perfil):
                     # pra sempre — o próximo ciclo pulava ela em ja_vista()
                     # e a vaga se perdia sem nunca ter sido notificada de
                     # verdade.
-                    if not notificar_vaga(vaga):
+                    if not notificar_vaga_canal(vaga):
                         logger.warning(
                             f"[{perfil.nome}] Falha ao notificar '{vaga.titulo}' - não marcada "
                             "como vista, tenta de novo no próximo ciclo."
@@ -410,7 +407,7 @@ def ciclo_de_busca(perfil: Perfil):
 
                 # Mesma regra de vaga antiga do loop acima.
                 if vaga.relevancia >= LIMIAR_DIGEST_IMEDIATO and not vaga.publicacao_antiga:
-                    if not notificar_vaga_exploratoria(vaga):
+                    if not notificar_vaga_canal(vaga, exploratoria=True):
                         logger.warning(
                             f"[{perfil.nome}] Falha ao notificar '{vaga.titulo}' (exploratória) - "
                             "não marcada como vista, tenta de novo no próximo ciclo."
@@ -478,11 +475,12 @@ def ciclo_de_busca(perfil: Perfil):
     # despercebido — o workflow do GitHub Actions continuaria "verde" mesmo
     # com tudo quebrado.
     if _deve_alertar_saude(len(scrapers_com_problema), len(scrapers)):
-        enviar_mensagem(
+        enviar_alerta(
             f"⚠️ <b>JobRadar {perfil.nome} com problema</b>\n\n"
             f"{len(scrapers_com_problema)}/{len(scrapers)} fontes falharam ou voltaram "
             f"vazias neste ciclo: {', '.join(scrapers_com_problema)}.\n\n"
-            "Vale checar o log do GitHub Actions."
+            "Vale checar o log do GitHub Actions.",
+            assunto=f"⚠️ JobRadar {perfil.nome} com problema",
         )
 
     _enviar_heartbeat_diario(perfil, total_novas, scrapers_com_problema, len(scrapers))
@@ -550,7 +548,10 @@ def main():
     except BancoVazioSuspeito as e:
         logger.error(str(e))
         nomes = ", ".join(p.nome for p in perfis_selecionados)
-        enviar_mensagem(f"🛑 <b>JobRadar abortado</b>\n\nPerfis desta execução: {nomes}\n\n{e}")
+        enviar_alerta(
+            f"🛑 <b>JobRadar abortado</b>\n\nPerfis desta execução: {nomes}\n\n{e}",
+            assunto="🛑 JobRadar abortado",
+        )
         sys.exit(1)
 
     if args.once:

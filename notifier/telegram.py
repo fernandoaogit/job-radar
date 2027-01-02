@@ -90,7 +90,13 @@ def _linha_aviso_antiga(job) -> str:
     return f"⚠️ <b>Postada {_html(job.publicado_em_legivel)}</b> — pode já estar preenchida.\n"
 
 
-def notificar_vaga(job) -> bool:
+def montar_texto_vaga(job, exploratoria: bool = False) -> str:
+    if exploratoria:
+        return _montar_texto_vaga_exploratoria(job)
+    return _montar_texto_vaga(job)
+
+
+def _montar_texto_vaga(job) -> str:
     linha_publicacao = f"<b>Publicada:</b> {_html(job.publicado_em_legivel)}\n" if job.publicado_em else ""
     linha_modalidade = f"<b>Modalidade:</b> {_html(job.modalidade)}\n" if job.modalidade else ""
     texto = (
@@ -108,10 +114,14 @@ def notificar_vaga(job) -> bool:
         f"Encontrada agora\n\n"
         f"<b>Link:</b>\n{_html(job.link)}"
     )
-    return enviar_mensagem(texto, reply_markup=_teclado_feedback(job.id))
+    return texto
 
 
-def notificar_vaga_exploratoria(job) -> bool:
+def notificar_vaga(job) -> bool:
+    return enviar_mensagem(montar_texto_vaga(job), reply_markup=_teclado_feedback(job.id))
+
+
+def _montar_texto_vaga_exploratoria(job) -> str:
     linha_modalidade = f"<b>Modalidade:</b> {_html(job.modalidade)}\n" if job.modalidade else ""
     texto = (
         f"🧭 <b>Vaga exploratória (Portugal/Espanha)</b>\n\n"
@@ -128,7 +138,13 @@ def notificar_vaga_exploratoria(job) -> bool:
         f"como remota, pode ser presencial ou híbrida. Confirma no link.\n\n"
         f"<b>Link:</b>\n{_html(job.link)}"
     )
-    return enviar_mensagem(texto, reply_markup=_teclado_feedback(job.id))
+    return texto
+
+
+def notificar_vaga_exploratoria(job) -> bool:
+    return enviar_mensagem(
+        montar_texto_vaga(job, exploratoria=True), reply_markup=_teclado_feedback(job.id)
+    )
 
 
 _LIMITE_CHARS_DIGEST = 3500
