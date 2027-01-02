@@ -180,8 +180,8 @@ TERMOS_PRIORITARIOS = [
    # "data analyst",
    # "power bi",
     "customer success manager",
-    "product owner"
-    "Product manager",
+    "product owner",
+    "product manager",
 ]
 
 # Medido: os TERMOS_BUSCA inteiros (hoje 42) rodando em TODO ciclo é o que
