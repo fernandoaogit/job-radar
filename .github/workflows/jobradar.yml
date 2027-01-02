@@ -70,6 +70,12 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EMAIL_DESTINO: ${{ secrets.EMAIL_DESTINO }}
+          SMTP_USUARIO: ${{ secrets.SMTP_USUARIO }}
+          SMTP_SENHA_APP: ${{ secrets.SMTP_SENHA_APP }}
+          NOTIFICAR_TELEGRAM: ${{ vars.NOTIFICAR_TELEGRAM || '1' }}
+          NOTIFICAR_EMAIL: ${{ vars.NOTIFICAR_EMAIL || '1' }}
+          EMAIL_HEARTBEAT: ${{ vars.EMAIL_HEARTBEAT || '0' }}
         # Antes disso só o perfil Brasil rodava aqui — main_intl.py existia
         # no repositório mas nunca foi chamado pelo workflow, então o
         # pipeline internacional nunca rodou de verdade em produção. Agora é
