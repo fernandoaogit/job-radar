@@ -8,11 +8,11 @@ def test_heartbeat_retries_failed_delivery_and_records_only_success(monkeypatch)
     monkeypatch.setattr(main, 'obter_metadado', metadata.get)
     monkeypatch.setattr(main, 'definir_metadado', metadata.__setitem__)
 
-    def send(message):
+    def send(message, assunto=None, heartbeat=False):
         attempts.append(message)
         return len(attempts) > 1
 
-    monkeypatch.setattr(main, 'enviar_mensagem', send)
+    monkeypatch.setattr(main, 'enviar_alerta', send)
     main._enviar_heartbeat_diario(PERFIL_BR, 0, [], 3)
     assert not metadata
     main._enviar_heartbeat_diario(PERFIL_BR, 0, [], 3)

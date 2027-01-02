@@ -44,7 +44,7 @@ def cenario(monkeypatch):
         estado["enviadas"].append((rotulo, list(vagas)))
         return estado["envio_ok"]
 
-    monkeypatch.setattr(main, "enviar_digest", enviar_digest)
+    monkeypatch.setattr(main, "enviar_digest_canal", enviar_digest)
     monkeypatch.setattr(main, "obter_metadado", lambda c: estado["metadados"].get(c))
     monkeypatch.setattr(main, "definir_metadado", lambda c, v: estado["metadados"].__setitem__(c, v))
     monkeypatch.setattr(main, "marcar_digest_enviado", lambda p: estado["marcou_enviado"].append(p))

@@ -409,6 +409,24 @@ DIGEST_HORA_UTC = 9
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 
+# Canais de entrega. Telegram e e-mail podem coexistir; desligar um
+# canal no futuro é só a variável do repositório (NOTIFICAR_TELEGRAM=0),
+# sem apagar secrets. E-mail via SMTP (Gmail com senha de app), sem
+# serviço pago; sem destino/usuário/senha o canal fica inativo.
+def _env_bool(nome: str, padrao: str) -> bool:
+    return os.getenv(nome, padrao).strip().lower() in ("1", "true", "sim", "yes")
+
+
+NOTIFICAR_TELEGRAM = _env_bool("NOTIFICAR_TELEGRAM", "1")
+NOTIFICAR_EMAIL = _env_bool("NOTIFICAR_EMAIL", "1")
+# Heartbeat por e-mail só com esta chave ou com o Telegram desligado.
+EMAIL_HEARTBEAT = _env_bool("EMAIL_HEARTBEAT", "0")
+EMAIL_DESTINO = os.getenv("EMAIL_DESTINO", "")
+SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
+SMTP_PORTA = int(os.getenv("SMTP_PORTA", "587"))
+SMTP_USUARIO = os.getenv("SMTP_USUARIO", "")
+SMTP_SENHA_APP = os.getenv("SMTP_SENHA_APP", "")
+
 # Caminho ancorado na RAIZ do projeto, não na pasta deste arquivo.
 #
 # MEDIDO: o commit b8227b0 ("Reorganiza raiz: ... -> core/") moveu este
